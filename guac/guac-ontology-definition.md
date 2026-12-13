@@ -114,21 +114,275 @@ pkg://pypi/requests, instead of doing it on a particular version number. This
 also applies to the representation of the source where the name and qualifier
 (containing the tag/commit) may be used for the attestation.
 
-An example of a predicate is:
+The evidence tree predicates include:
 
 **IsDependency:**
 
-- **Description**: Attestation that the package has the following dependencies
-  (pkg) based on a justification
+- **Description**: Attestation that a package depends on another package
 - **Subject**:
   - pkg
 - **Object**:
-  - depends_on ( pkg ) (**pkgName**)
+  - dependencyPackage ( pkg, must be a PackageVersion )
+- **Properties**:
+  - dependencyType ( enum: DIRECT, INDIRECT, UNKNOWN )
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**IsOccurrence:**
+
+- **Description**: Attestation that links an artifact to a package or source it
+  originates from
+- **Subject**:
+  - pkg or source
+- **Object**:
+  - artifact
 - **Properties**:
   - justification ( string )
-  - version_range ( string )
-  - source ( string )
+  - origin ( string )
   - collector ( string )
+  - documentRef ( string )
+
+**HasSourceAt:**
+
+- **Description**: Attestation that a package is built from a given source
+  repository
+- **Subject**:
+  - pkg
+- **Object**:
+  - source
+- **Properties**:
+  - knownSince ( time )
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**HasSBOM:**
+
+- **Description**: Attestation that a package or artifact has an SBOM
+- **Subject**:
+  - pkg or artifact
+- **Properties**:
+  - uri ( string )
+  - algorithm ( string )
+  - digest ( string )
+  - downloadLocation ( string )
+  - knownSince ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+  - includedSoftware ( list of packages or artifacts )
+  - includedDependencies ( list of IsDependency )
+  - includedOccurrences ( list of IsOccurrence )
+
+**HasSLSA:**
+
+- **Description**: Attestation that an artifact has a SLSA provenance
+  attestation, including the builder and the materials it was built from
+- **Subject**:
+  - artifact
+- **Object**:
+  - builtBy ( builder )
+  - builtFrom ( list of artifacts )
+- **Properties**:
+  - buildType ( string )
+  - slsaPredicate ( list of key/value pairs )
+  - slsaVersion ( string )
+  - startedOn ( time, optional )
+  - finishedOn ( time, optional )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyScorecard:**
+
+- **Description**: Attestation attaching an OpenSSF Scorecard analysis to a
+  source repository
+- **Subject**:
+  - source
+- **Properties**:
+  - checks ( list of check/score pairs )
+  - aggregateScore ( float )
+  - timeScanned ( time )
+  - scorecardVersion ( string )
+  - scorecardCommit ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyVuln:**
+
+- **Description**: Attestation attaching vulnerability scan information to a
+  package. If no vulnerability was detected, the vulnerability is recorded with
+  the NoVuln type
+- **Subject**:
+  - pkg
+- **Object**:
+  - vulnerability ( or NoVuln )
+- **Properties**:
+  - metadata ( ScanMetadata )
+
+**ScanMetadata:**
+
+- **Description**: Metadata attached to a CertifyVuln attestation, describing
+  the scanner process that created it
+- **Properties**:
+  - timeScanned ( time )
+  - dbUri ( string )
+  - dbVersion ( string )
+  - scannerUri ( string )
+  - scannerVersion ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**VulnerabilityMetadata:**
+
+- **Description**: Attestation that a vulnerability has a related score. A
+  vulnerability can have multiple scores in various frameworks
+- **Subject**:
+  - vulnerability
+- **Properties**:
+  - scoreType ( enum: CVSSv2, CVSSv3, CVSSv31, CVSSv4, EPSSv1, EPSSv2, OWASP,
+    SSVC )
+  - scoreValue ( float )
+  - timestamp ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyVEXStatement:**
+
+- **Description**: Attestation attaching a VEX statement to a package or
+  artifact to clarify the impact of a specific vulnerability. The NoVuln type is
+  not valid for VEX statements
+- **Subject**:
+  - pkg or artifact
+- **Object**:
+  - vulnerability
+- **Properties**:
+  - status ( enum: NOT_AFFECTED, AFFECTED, FIXED, UNDER_INVESTIGATION )
+  - vexJustification ( enum: COMPONENT_NOT_PRESENT, VULNERABLE_CODE_NOT_PRESENT,
+    VULNERABLE_CODE_NOT_IN_EXECUTE_PATH,
+    VULNERABLE_CODE_CANNOT_BE_CONTROLLED_BY_ADVERSARY,
+    INLINE_MITIGATIONS_ALREADY_EXIST, NOT_PROVIDED )
+  - statement ( string )
+  - statusNotes ( string )
+  - knownSince ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyGood:**
+
+- **Description**: Attestation that a package, source, or artifact is considered
+  good
+- **Subject**:
+  - pkg, source, or artifact
+- **Properties**:
+  - justification ( string )
+  - knownSince ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyBad:**
+
+- **Description**: Attestation that a package, source, or artifact is considered
+  bad
+- **Subject**:
+  - pkg, source, or artifact
+- **Properties**:
+  - justification ( string )
+  - knownSince ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**CertifyLegal:**
+
+- **Description**: Attestation attaching legal information (declared and
+  discovered licenses) to a package or source
+- **Subject**:
+  - pkg or source
+- **Object**:
+  - declaredLicenses ( list of licenses )
+  - discoveredLicenses ( list of licenses )
+- **Properties**:
+  - declaredLicense ( string )
+  - discoveredLicense ( string )
+  - attribution ( string )
+  - justification ( string )
+  - timeScanned ( time )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**PkgEqual:**
+
+- **Description**: Attestation claiming that two packages are similar
+- **Subject**:
+  - pkg ( two packages )
+- **Properties**:
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**HashEqual:**
+
+- **Description**: Attestation claiming that two artifacts are identical
+- **Subject**:
+  - artifact ( two artifacts )
+- **Properties**:
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**VulnEqual:**
+
+- **Description**: Attestation linking two vulnerabilities together as being
+  equal. The NoVuln type is not valid for VulnEqual
+- **Subject**:
+  - vulnerability ( two vulnerabilities )
+- **Properties**:
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**PointOfContact:**
+
+- **Description**: Attestation recording how to get in touch with the person or
+  people responsible for a package, source, or artifact
+- **Subject**:
+  - pkg, source, or artifact
+- **Properties**:
+  - email ( string )
+  - info ( string )
+  - since ( time )
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
+
+**HasMetadata:**
+
+- **Description**: Attestation that a package, source, or artifact has a certain
+  attested property (key) with a value
+- **Subject**:
+  - pkg, source, or artifact
+- **Properties**:
+  - key ( string )
+  - value ( string )
+  - timestamp ( time )
+  - justification ( string )
+  - origin ( string )
+  - collector ( string )
+  - documentRef ( string )
 
 For a list of all predicates, please refer to the [GraphQL
 documentation]({{ site.baseurl }}{%link guac/graphql.md %}).
