@@ -187,6 +187,31 @@ Response:
 }
 ```
 
+## Direct database connection (experimental)
+
+By default the REST API server answers requests by calling the GraphQL server.
+With `--db-direct-connection` (default `false`) it also opens a connection to
+the Ent database, so that individual endpoints can be implemented directly
+against the database instead of through GraphQL. The binary's help text marks
+the flag as experimental. In the current code no endpoint has such an
+implementation yet, so the flag does not change the responses; every endpoint
+is still answered through GraphQL.
+
+```bash
+guacrest --db-direct-connection \
+  --db-address "postgres://guac:guac@localhost:5432/guac?sslmode=disable"
+```
+
+- The connection uses the `db-driver` and `db-address` settings, which you
+  pass to `guacrest` the same way as to `guacgql` (flag, `GUAC_DB_*` environment
+  variable, or `guac.yaml`).
+- The connection is read-only: create, update, and delete operations through it
+  are rejected.
+- `guacrest` does not run database migrations. Start or restart the GraphQL
+  server (`guacgql`) to migrate the database.
+- `guacrest` still needs the GraphQL server (`--gql-addr`), which answers the
+  requests.
+
 ## Errors handling
 
 - 400 Bad Request: Invalid input or parameters.
