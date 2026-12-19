@@ -75,6 +75,20 @@ guacone collect files my-sbom.spdx.json
 This method is ideal when working with specific files or testing new SBOMs
 locally. File ingestion also works for directories using standard shell globs.
 
+### Verify signed documents with a key
+
+`guacone collect files` accepts a key that it uses to verify signed
+(DSSE) documents:
+
+```bash
+guacone collect files --verifier-key-path ./key.pem --verifier-key-id my-key my-sbom.spdx.json
+```
+
+- `--verifier-key-path` is the path to the key file. The path must end in `pem`;
+  otherwise the command stops with "key must be passed in as a pem file".
+- `--verifier-key-id` is the ID under which the key is stored. The key is only
+  loaded when both flags are set.
+
 ### Label collected SBOM data
 
 Use `guaccollect files` with a repeatable `--label key=value` flag to identify

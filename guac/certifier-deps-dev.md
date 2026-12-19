@@ -139,7 +139,7 @@ guacone collect deps_dev [flags] <purl1> <purl2>...
 
 | Flag                      | Description                                                                        | Default             |
 | ------------------------- | ---------------------------------------------------------------------------------- | ------------------- |
-| `--retrieve-dependencies` | Query and collect full dependency relationships for the specified package(s).      | `false`             |
+| `--retrieve-dependencies` | Query and collect full dependency relationships for the specified package(s).      | `true`              |
 | `--deps-dev-latency`      | Sets artificial latency on deps.dev requests to manage load (e.g., `100ms`, `1s`). | Not enabled (empty) |
 | `-p, --poll`              | Sets the collector/certifier to polling mode.                                      | `false`             |
 | `--service-poll`          | Sets the collector/certifier to polling mode when using `guaccollect`.             | `true`              |
@@ -182,11 +182,12 @@ guacone collect deps_dev pkg:npm/express@4.18.2
 
 ### Retrieve Full Dependency Graph
 
-To also pull transitive dependencies and map dependency edges into the GUAC
-graph:
+`--retrieve-dependencies` is on by default, so the commands above already pull
+transitive dependencies and map dependency edges into the GUAC graph. To collect
+only the package metadata, turn it off:
 
 ```bash
-guaccollect deps_dev --retrieve-dependencies pkg:npm/express@4.18.2
+guaccollect deps_dev --retrieve-dependencies=false pkg:npm/express@4.18.2
 ```
 
 ### Continuous Polling with CollectSub

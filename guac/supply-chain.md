@@ -73,6 +73,20 @@ If we successfully added "CertifyBad", the output will show:
 {"level":"info","ts":1683130083.9894989,"caller":"helpers/assembler.go:69","msg":"assembling CertifyBad: 1"}
 ```
 
+`guacone certify` takes two optional flags:
+
+- `-g, --cert-good` writes a `CertifyGood` instead of a `CertifyBad`. Without it,
+  the command always writes `CertifyBad`.
+- `-n, --package-name` applies when the subject type is `package`. The
+  certification then covers all versions of the package instead of only the
+  version in the PURL.
+
+For example, to certify a package as good:
+
+```bash
+guacone certify -g package "reviewed and approved" "pkg:deb/debian/tzdata@2021a-1+deb11u5?arch=all&distro=debian-11"
+```
+
 ## Explore bad packages
 
 1. To explore all the "certifyBad" items (packages, sources, or artifacts), run
