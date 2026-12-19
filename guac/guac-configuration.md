@@ -125,6 +125,24 @@ kv-redis: redis://user@redis:6379/0
   - **When to Change**: Set to `false` if you do not want automatic database
     migration.
 
+- **db-debug**: `false`
+  - **Description**: Enables debug logging of the database queries that the Ent
+    backend runs.
+  - **When to Change**: Set to `true` while investigating slow or unexpected
+    queries. It adds a lot of log output, so leave it off in normal use.
+
+- **db-conn-time**: not set
+  - **Description**: The maximum amount of time a database connection may be
+    reused, written as a Go duration such as `30m`, `1h`, or `90s`. When it is
+    not set, the connection lifetime is not limited. An invalid value makes
+    startup fail with a parse error.
+  - **When to Change**: Set it if a proxy, load balancer, or database closes
+    idle connections after a fixed time, so that GUAC retires connections
+    before they are closed underneath it.
+
+The REST API server has its own `--db-direct-connection` flag, described in the
+[REST API documentation]({{ site.baseurl }}{%link guac/guac-rest.md %}#direct-database-connection-experimental).
+
 ### ArangoDB
 
 Select this backend with `gql-backend: arango`.
