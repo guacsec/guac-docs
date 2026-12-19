@@ -162,6 +162,23 @@ guacone collect image <image_ref>
 guacone collect registry <registry_ref>
 ```
 
+#### Registries without TLS
+
+By default the OCI collector connects to registries over HTTPS. For a local or
+test registry that only serves plain HTTP, pass `--insecure-skip-tls-verify`
+(default `false`) to `image` or `registry`, in both `guaccollect` and `guacone
+collect`:
+
+```bash
+./guaccollect image --insecure-skip-tls-verify localhost:5000/my-image:latest
+guacone collect registry --insecure-skip-tls-verify localhost:5000
+```
+
+The flag turns TLS off for the registry host(s) of the references you pass (the
+host part of each image reference, or the registry argument itself), so the
+collector talks plain HTTP to them. It does not affect other hosts. Only use it
+for registries you trust on a network you control.
+
 ### Files
 
 ```bash
